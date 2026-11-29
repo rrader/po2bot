@@ -7,7 +7,7 @@ description: Керує, діагностує та взаємодіє з Telegra
 
 Бот верифікації мешканців житлового масиву «Патріотика 2» (Київ, Осокорки), який автоматизує збір контактних даних, верифікацію документів на право власності (через OpenAI Vision gpt-4o-mini або ручний ввід), модерацію заявок адміністраторами, автоматичну видачу одноразових посилань у закритий чат мешканців, синхронізацію з Google Sheets та зворотний зв'язок (підтримку) через адмін-групу.
 
-- **Репозиторій на MacBook:** `projects/po2bot` (гілка `prod`, remote `git@github-personal:rrader/po2bot.git`)
+- **Репозиторій на MacBook:** `projects/apps/po2bot` (гілка `prod`, remote `git@github-personal:rrader/po2bot.git`)
 - **Хост деплою:** `monica` (`/root/services/po2bot`, Docker compose профіль `prod-public`)
 - **База даних:** `/root/services/po2bot/data/bot_support.db` (SQLite)
 - **Сховище медіа/документів:** `/root/services/po2bot/data/uploads/{user_id}/{filename}`
