@@ -129,3 +129,11 @@ ssh monica "sqlite3 /root/services/po2bot/data/bot_support.db 'SELECT count(*) F
 # 5. Тест локального API бота через cicd-manager
 ssh monica "docker exec cicd-manager python -c 'import urllib.request, json; print(json.loads(urllib.request.urlopen(\"http://po2bot:8088/status\").read()))'"
 ```
+
+### 4.1. Часові пояси та типові помилки верифікації
+
+- **Часові пояси (UTC vs EET/EEST):** І `bot_support.db` (`CURRENT_TIMESTAMP`), і логи всередині контейнера `po2bot` ведуться в **UTC** (тоді як хост `monica` — в `EET/EEST`). Тому час `created_at` у SQLite збігається з таймстемпами в `docker logs po2bot` 1:1 (обидва UTC); передаючи `--since` / `--until` із суфіксом `Z`, використовуйте значення `created_at` без зсуву.
+- **Помилка запиту співмешканця (`roommate_owner_phone_received` у `src/bot.py`):**
+  - `❌ Власника ... не знайдено в системі` — власника немає в Google Sheets (або не збігається формат телефону/username).
+  - `❌ Власник знайдений, але у нього немає Telegram User ID` — старий запис у таблиці без `Telegram User ID`.
+  - `❌ Не вдалося надіслати запит власнику` — власника знайдено і `Telegram User ID` є, але впав `send_message(chat_id=int(owner_user_id))`. Точну причину дивитися через `ssh monica "docker logs po2bot 2>&1 | grep -C 2 'Error sending message to owner'"` (найчастіше `Forbidden: bot was blocked by the user` — власник заблокував бота після верифікації; для вирішення йому достатньо розблокувати бота та натиснути `/start`).
