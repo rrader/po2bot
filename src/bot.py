@@ -13,6 +13,7 @@ from collections import deque
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Dict, Optional, Set
 from telegram import Update, ReplyKeyboardMarkup, ReplyKeyboardRemove, KeyboardButton, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.error import Forbidden
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -1326,6 +1327,14 @@ async def roommate_owner_phone_received(update: Update, context: ContextTypes.DE
         )
 
         return WAITING_OWNER_APPROVAL
+
+    except Forbidden as e:
+        logger.warning(f"Error sending message to owner {owner_user_id} (Forbidden): {e}")
+        await update.message.reply_text(
+            "❌ Власник заблокував бота в Telegram.\n\n"
+            "Попросіть власника відкрити чат із ботом, натиснути «Розблокувати» (або /start) і спробуйте ще раз."
+        )
+        return ConversationHandler.END
 
     except Exception as e:
         logger.error(f"Error sending message to owner: {e}")
