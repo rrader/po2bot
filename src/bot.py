@@ -3083,8 +3083,8 @@ def build_application() -> Optional[Application]:
         name="verification_conversation",
         persistent=is_persistent,
         entry_points=[
-            CommandHandler("start", start),
-            MessageHandler(filters.CONTACT, phone_number_received),
+            CommandHandler("start", start, filters=filters.ChatType.PRIVATE),
+            MessageHandler(filters.ChatType.PRIVATE & filters.CONTACT, phone_number_received),
             MessageHandler(
                 filters.ChatType.PRIVATE & ~filters.COMMAND & ~filters.Regex(r"^✉️\s*Питання адмінам\s*$"),
                 any_private_message_entry,
@@ -3133,19 +3133,27 @@ def build_application() -> Optional[Application]:
             ],
         },
         fallbacks=[
-            CommandHandler("cancel", cancel),
-            CommandHandler("start", start),
-            CommandHandler("help", help_command),
-            MessageHandler(filters.Regex(r"^✉️\s*Питання адмінам\s*$"), ask_admin_command),
+            CommandHandler("cancel", cancel, filters=filters.ChatType.PRIVATE),
+            CommandHandler("start", start, filters=filters.ChatType.PRIVATE),
+            CommandHandler("help", help_command, filters=filters.ChatType.PRIVATE),
+            MessageHandler(
+                filters.ChatType.PRIVATE & filters.Regex(r"^✉️\s*Питання адмінам\s*$"),
+                ask_admin_command,
+            ),
         ],
     )
 
     # Add handlers
     application.add_handler(conv_handler)
-    application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("help", help_command, filters=filters.ChatType.PRIVATE))
     application.add_handler(CommandHandler("ban", ban_command))
     application.add_handler(CommandHandler("unban", unban_command))
-    application.add_handler(MessageHandler(filters.Regex(r"^✉️\s*Питання адмінам\s*$"), ask_admin_command))
+    application.add_handler(
+        MessageHandler(
+            filters.ChatType.PRIVATE & filters.Regex(r"^✉️\s*Питання адмінам\s*$"),
+            ask_admin_command,
+        )
+    )
     application.add_handler(CallbackQueryHandler(handle_feedback_callback, pattern=r"^feedback_"))
     application.add_handler(CallbackQueryHandler(approval_callback))
     application.add_handler(ChatMemberHandler(chat_member_updated, ChatMemberHandler.MY_CHAT_MEMBER))
